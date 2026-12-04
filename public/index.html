@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Test how a temporary transfer lock responds to a verified refund.">
+  <meta name="theme-color" content="#11111b">
+  <title>Refund Lock</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i></span> Refund Lock</a>
+      <nav aria-label="Dashboard">
+        <span class="nav-label">WORKSPACE</span>
+        <a class="nav-item" href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">▦</span> Overview</a>
+        <a class="nav-item" href="#scenarios"><span class="nav-icon" aria-hidden="true">◈</span> Scenarios</a>
+        <a class="nav-item" href="#activity"><span class="nav-icon" aria-hidden="true">≡</span> Activity log</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace"><span class="workspace-mark" aria-hidden="true">RL</span><div><strong>Demo account</strong><small>INR sandbox</small></div></div>
+      </div>
+    </aside>
+    <main id="overview">
+      <header class="masthead">
+        <div><p class="eyebrow">ACCOUNT SECURITY</p><h1>Refund protection</h1></div>
+        <div class="head-actions"><span class="sandbox"><i></i> Simulation mode</span><button id="reset" class="button secondary compact" type="button" disabled>Reset demo</button></div>
+      </header>
+      <p class="intro">Pause outgoing transfers while you wait for a refund. Your account unlocks when the matching credit settles.</p>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div class="dashboard">
+        <section class="panel protection" aria-labelledby="protection-title">
+          <div class="hero-layout">
+            <div class="hero-copy">
+              <div class="lock-state" id="lock-state" data-phase="ready"><i></i><span>Ready to activate</span></div>
+              <h2 id="protection-title">Protect a refund</h2>
+              <p id="protection-detail">Choose an original purchase to start a temporary transfer lock on your demo account.</p>
+              <button id="activate" class="button primary" type="button" disabled>Choose a purchase</button>
+            </div>
+            <div id="lock-art" class="lock-art" data-phase="ready" aria-hidden="true">
+              <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+              <span class="orbital-dot dot-top"></span><span class="orbital-dot dot-bottom"></span>
+              <div class="lock-tile"><div class="shackle"></div><div class="lock-body"><i></i></div></div>
+            </div>
+          </div>
+          <div class="metrics">
+            <div><span>Available balance</span><strong id="balance">—</strong></div>
+            <div><span>Expected refund</span><strong id="expected">—</strong></div>
+            <div><span>Outgoing transfers</span><strong id="transfer-status">—</strong></div>
+          </div>
+        </section>
+        <section id="scenarios" class="panel scenario-panel" aria-labelledby="scenario-title">
+          <p class="eyebrow">SIMULATOR</p><h2 id="scenario-title">Test a transaction</h2>
+          <p>Send a simulated event to the account.</p>
+          <div class="scenario-list">
+            <button class="scenario" type="button" data-action="outgoing" disabled><span class="scenario-icon lavender" aria-hidden="true">−</span><span><strong>Outgoing payment</strong><small>₹5,000 debit attempt</small></span></button>
+            <button class="scenario" type="button" data-action="refund" data-scenario="unrelated" disabled><span class="scenario-icon amber" aria-hidden="true">≈</span><span><strong>Unrelated credit</strong><small>Different purchase reference</small></span></button>
+            <button class="scenario" type="button" data-action="refund" data-scenario="pending" disabled><span class="scenario-icon amber" aria-hidden="true">◷</span><span><strong>Pending refund</strong><small>Matches purchase, awaiting settlement</small></span></button>
+            <button class="scenario" type="button" data-action="refund" data-scenario="match" disabled><span class="scenario-icon mint" aria-hidden="true">✓</span><span><strong>Matching refund</strong><small>Settled credit for the selected purchase</small></span></button>
+          </div>
+        </section>
+      </div>
+      <section id="activity" class="panel activity-panel" aria-labelledby="activity-title">
+        <div class="activity-header"><div><p class="eyebrow">DEMO ACCOUNT</p><h2 id="activity-title">Activity log</h2></div><span id="event-count" class="event-count">Loading…</span></div>
+        <ol id="events" class="events" aria-label="Most recent events first" aria-live="polite"></ol>
+      </section>
+      <footer>Sandbox with simulated funds. No bank account is connected.</footer>
+    </main>
+  </div>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <form method="dialog" class="dialog-header"><div><p class="eyebrow">REFUND PROTECTION</p><h2 id="picker-title">Select a purchase</h2></div><button class="button secondary icon-button" value="cancel" aria-label="Close purchase selection">×</button></form>
+    <p>New outgoing transfers pause when you activate protection.</p>
+    <p id="picker-error" class="notice error" role="alert" hidden></p>
+    <div id="purchase-list" class="purchase-list" role="radiogroup" aria-label="Original purchase"></div>
+    <button id="confirm" class="button primary" type="button" disabled>Activate refund lock</button>
+  </dialog>
+</body>
+</html>
