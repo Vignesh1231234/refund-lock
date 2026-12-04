@@ -1,20 +1,60 @@
-# Refund Lock
+<h1 align="center">Refund Lock</h1>
+<p align="center">Pause outgoing transfers while you wait for a specific refund.</p>
+<p align="center">
+  <a href="https://github.com/Vignesh1231234/refund-lock/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/Vignesh1231234/refund-lock/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://nodejs.org/"><img alt="Node.js 22.13+" src="https://img.shields.io/badge/Node.js-22.13%2B-5FA04E?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white"></a>
+  <img alt="SQLite locally" src="https://img.shields.io/badge/Local%20storage-SQLite-156B8A?style=flat-square&amp;logo=sqlite&amp;logoColor=white">
+  <img alt="Cloudflare Workers and D1 for hosting" src="https://img.shields.io/badge/Hosted%20backend-Workers%20%2B%20D1-F38020?style=flat-square&amp;logo=cloudflare&amp;logoColor=white">
+  <img alt="Simulated funds only" src="https://img.shields.io/badge/Environment-Sandbox-6D4FC4?style=flat-square">
+</p>
 
-Refund Lock is a simulated INR banking workspace. Pick a previous purchase, activate protection, and send transaction events to see how the account responds.
+<img src="./docs/refund-lock-flow.svg" width="960" alt="Refund Lock lifecycle. Select an original purchase, block outgoing transfers while the refund is pending, and release the lock when the matching credit settles.">
 
-| Event | Outcome with protection active |
+## Why Refund Lock exists
+
+A scammer says you’re getting a ₹5,000 refund and asks you to approve a payment. The screen actually sends ₹5,000. Refund Lock demonstrates how a bank could pause new outgoing transfers while you expect money back from a specific purchase.
+
+**A settled refund releases the lock only when its purchase reference, amount, and currency match.** An unrelated credit or pending refund keeps protection active. This project uses simulated funds and has no bank connection.
+
+## Run it locally
+
+Requires [Node.js 22.13 or newer](https://nodejs.org/). The sandbox runs without third-party npm dependencies or API keys.
+
+```bash
+git clone https://github.com/Vignesh1231234/refund-lock.git
+cd refund-lock
+npm run dev
+```
+
+Open [http://127.0.0.1:8793](http://127.0.0.1:8793). The app creates a local SQLite database on first run.
+
+## Try the refund flow
+
+1. Choose **Studio North** and activate the lock for the ₹5,000 purchase.
+2. Run the scenarios in order. The balance and activity log update after each event.
+
+| Scenario | Expected result |
 | --- | --- |
-| Outgoing transfer | Blocked, with no debit |
-| Different settled credit | Credit is recorded and protection stays active |
-| Matching, pending credit | Protection stays active and the balance is unchanged |
-| Matching, settled credit | The refund is credited and protection is released |
+| **Outgoing payment** | The transfer is blocked and the balance stays unchanged. |
+| **Unrelated credit** | The account receives the credit and the lock stays active. |
+| **Pending refund** | The lock stays active until the refund settles. |
+| **Matching refund** | The refund is credited and outgoing transfers become available. |
 
-## Local development
+Choose **Reset demo** to start over.
 
-Install Node.js 22.13 or later, then run `npm test` and `npm run dev`. Open the URL printed by the server. No npm dependencies, API keys, or bank connection are required. The local server uses SQLite and the hosted Worker uses D1 with the same persistence interface. `npm run build` creates the Worker under `dist/server/`.
+## How it’s built
 
-The account balance uses integer paise. Each sandbox uses a cookie-scoped database record, with an atomic revision check on writes and recent request IDs for replay safety. The server constructs transaction fixtures and calculates its decisions independently of the UI.
+- **Web interface** with purchase selection, live account state, a transaction simulator, and a rolling activity log.
+- **Server-side rules** decide whether to block a transfer or release a lock. The browser selects a scenario and the server supplies the simulated transaction fields.
+- **Persistent sessions** use SQLite locally and Cloudflare D1 in the hosted Worker. Balances use integer paise. Revision checks and request IDs guard against concurrent writes and duplicate effects.
 
-## Scope
+Read the [architecture and deployment notes](./docs/architecture.md) for the API, storage model, and requirements for a real banking integration.
 
-All transactions are simulated. The browser can request scenarios because this demo has no real funds. A banking implementation would require bank authentication, authenticated settlement events, payment-rail enforcement, an independently verified way to exit protection, appropriate account recovery, and operational review. This implementation does not connect to or control a real bank account. The audit log is a rolling demo history.
+## Tests and build
+
+```bash
+npm test
+npm run build
+```
+
+The tests cover the refund lifecycle, concurrent requests, duplicate submissions, session isolation, and cross-origin writes. The build puts the Worker entry point at `dist/server/index.js`.

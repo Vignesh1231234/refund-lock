@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="270" viewBox="0 0 960 270"
+     role="img" aria-labelledby="title description">
+  <title id="title">Refund Lock lifecycle</title>
+  <desc id="description">Select a purchase, keep outgoing transfers paused, and unlock after the matching refund settles.</desc>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#24213b"/><stop offset="1" stop-color="#141523"/>
+    </linearGradient>
+    <linearGradient id="connector">
+      <stop stop-color="#a392f7"/><stop offset="1" stop-color="#7de1b4"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: system-ui, "Segoe UI", sans-serif; fill: #f5f3ff; }
+    .label { font-size: 24px; font-weight: 700; }
+    .detail { font-size: 17px; fill: #b9b8d3; }
+    .marker { animation: journey 10s ease-in-out infinite; }
+    .pulse { transform-box: fill-box; transform-origin: center; opacity: 0;
+      animation: pulse 10s ease-out infinite; animation-delay: var(--delay); }
+    @keyframes journey {
+      0%, 16% { transform: translateX(0); opacity: 1; }
+      31%, 50% { transform: translateX(310px); opacity: 1; }
+      66%, 88% { transform: translateX(620px); opacity: 1; }
+      94% { transform: translateX(620px); opacity: 0; }
+      95%, 100% { transform: translateX(0); opacity: 0; }
+    }
+    @keyframes pulse {
+      0%, 22%, 100% { opacity: 0; transform: scale(1); }
+      5% { opacity: .6; }
+      20% { opacity: 0; transform: scale(2.3); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marker, .pulse { animation: none; opacity: 0; }
+    }
+  </style>
+  <rect x="1" y="1" width="958" height="268" rx="22" fill="url(#surface)" stroke="#40395c"/>
+  <text x="38" y="48" font-size="21" font-weight="650">How refund protection works</text>
+  <path d="M170 113H790" stroke="url(#connector)" stroke-width="3" opacity=".63"/>
+  <path d="M325 84V225 M635 84V225" stroke="#404055" stroke-dasharray="2 7" opacity=".65"/>
+  <circle cx="170" cy="113" r="10" fill="#a392f7"/>
+  <circle cx="480" cy="113" r="10" fill="#b9aaff"/>
+  <circle cx="790" cy="113" r="10" fill="#7de1b4"/>
+  <circle class="pulse" cx="170" cy="113" r="16" fill="none" stroke="#a392f7" stroke-width="2" style="--delay:0s"/>
+  <circle class="pulse" cx="480" cy="113" r="16" fill="none" stroke="#b9aaff" stroke-width="2" style="--delay:3.1s"/>
+  <circle class="pulse" cx="790" cy="113" r="16" fill="none" stroke="#7de1b4" stroke-width="2" style="--delay:6.6s"/>
+  <circle class="marker" cx="170" cy="113" r="4" fill="#fff"/>
+  <g text-anchor="middle">
+    <text x="170" y="163" class="label">Select a purchase</text>
+    <text x="170" y="192" class="detail">Lock to the original</text>
+    <text x="170" y="215" class="detail">purchase reference</text>
+    <text x="480" y="163" class="label">Pause transfers</text>
+    <text x="480" y="192" class="detail">Block new outgoing</text>
+    <text x="480" y="215" class="detail">payments</text>
+    <text x="790" y="163" class="label">Verify and unlock</text>
+    <text x="790" y="192" class="detail">Require a matching</text>
+    <text x="790" y="215" class="detail">settled refund</text>
+  </g>
+</svg>
